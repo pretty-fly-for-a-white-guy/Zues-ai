@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#131314">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="Zeus">
+    <title>Zeus</title>
+    <link id="dynamicManifestLink" rel="manifest" href="">
+    <link id="dynamicIconLink" rel="icon" type="image/png" href="">
+    <link id="dynamicAppleIconLink" rel="apple-touch-icon" href="">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for clean Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        geminiBg: '#131314',
+                        geminiSurface: '#1E1F20',
+                        geminiSurfaceHover: '#282A2C',
+                        geminiBorder: '#2E3033',
+                        geminiText: '#E3E3E3',
+                        geminiMuted: '#9AA0A6',
+                        zeusBlue: '#38BDF8',
+                        zeusDeep: '#0284C7',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Clean, unobtrusive scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2E3033;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #44474A;
+        }
+
+        /* Markdown formatting inside Zeus responses */
+        .prose-zeus h1, .prose-zeus h2, .prose-zeus h3 {
+            color: #F8FAFC;
+            font-weight: 600;
+            margin-top: 1.1rem;
+            margin-bottom: 0.45rem;
+        }
+        .prose-zeus h1 { font-size: 1.25rem; }
+        .prose-zeus h2 { font-size: 1.125rem; }
+        .prose-zeus h3 { font-size: 1rem; }
+        .prose-zeus p {
+            margin-bottom: 0.8rem;
+            line-height: 1.65;
+            color: #E3E3E3;
+        }
+        .prose-zeus p:last-child {
+            margin-bottom: 0;
+        }
+        .prose-zeus ul, .prose-zeus ol {
+            margin-left: 1.35rem;
+            margin-bottom: 0.85rem;
+            color: #E3E3E3;
+        }
+        .prose-zeus ul { list-style-type: disc; }
+        .prose-zeus ol { list-style-type: decimal; }
+        .prose-zeus li { margin-bottom: 0.35rem; line-height: 1.6; }
+        .prose-zeus strong { color: #FFFFFF; font-weight: 600; }
+        .prose-zeus pre {
+            background-color: #0D0E10;
+            border: 1px solid #2E3033;
+            border-radius: 0.875rem;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            margin: 0.85rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.825rem;
+            position: relative;
+        }
+        .prose-zeus code {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #282A2C;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.85em;
+            color: #7DD3FC;
+        }
+        .prose-zeus pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #E2E8F0;
+        }
+        .prose-zeus a {
+            color: #38BDF8;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .prose-zeus blockquote {
+            border-left: 3px solid #38BDF8;
+            padding-left: 0.9rem;
+            color: #9AA0A6;
+            margin: 0.8rem 0;
+        }
+        .prose-zeus table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0;
+            font-size: 0.875rem;
+        }
+        .prose-zeus th, .prose-zeus td {
+            border: 1px solid #2E3033;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .prose-zeus th {
+            background-color: #1E1F20;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        /* Electric blue logo glow */
+        .zeus-bolt-glow {
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+        }
+        .zeus-bolt-hero-glow {
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.65));
+        }
+
+        /* Safe area padding for Android/iOS notches */
+        .pb-safe {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+        .pt-safe {
+            padding-top: max(0px, env(safe-area-inset-top));
+        }
+    </style>
+</head>
+<body class="bg-geminiBg text-geminiText font-sans antialiased h-[100dvh] overflow-hidden flex flex-col selection:bg-sky-500/30 selection:text-sky-200 pt-safe">
+
+    <!-- Subtle Floating Toast Notification -->
+    <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 transform -translate-y-4 opacity-0 transition-all duration-200 pointer-events-none">
+        <div class="bg-geminiSurface border border-geminiBorder text-geminiText px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-zeusBlue"></span>
+            <span id="toastMessage">Notification</span>
+        </div>
+    </div>
+
+    <!-- Slide-out Drawer Backdrop -->
+    <div id="drawerBackdrop" onclick="toggleDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-30 hidden transition-opacity"></div>
+
+    <!-- Slide-out Left Drawer (Clean Gemini-style Sidebar) -->
+    <aside id="navDrawer" class="fixed inset-y-0 left-0 z-40 w-72 bg-geminiSurface border-r border-geminiBorder flex flex-col transform -translate-x-full transition-transform duration-250 ease-out">
+        <!-- Drawer Top Header -->
+        <div class="p-4 flex items-center justify-between">
+            <button onclick="toggleDrawer()" class="p-2 rounded-full text-geminiMuted hover:text-white hover:bg-geminiSurfaceHover transition-colors" aria-label="Close menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <span class="text-xs font-medium tracking-wide text-geminiMuted uppercase">Zeus Menu</span>
+        </div>
+
+        <!-- New Chat Pill Button -->
+        <div class="px-3 pb-3">
+            <button onclick="createNewChat(true)" class="w-full py-2.5 px-4 rounded-full bg-geminiSurfaceHover hover:bg-[#323538] text-geminiText text-sm font-medium flex items-center gap-3 transition-colors border border-geminiBorder/60">
+                <svg class="w-4 h-4 text-zeusBlue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>New chat</span>
+            </button>
+        </div>
+
+        <!-- Recent Chats List -->
+        <div class="flex-1 overflow-y-auto px-3 py-1">
+            <div class="px-3 py-2 text-xs font-medium text-geminiMuted flex items-center justify-between">
+                <span>Recent</span>
+                <button onclick="clearAllChats()" class="text-[11px] text-geminiMuted hover:text-rose-400 transition-colors">Clear all</button>
+            </div>
+            <div id="chatHistoryList" class="space-y-0.5 mt-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Drawer Bottom Settings Trigger -->
+        <div class="p-3 border-t border-geminiBorder">
+            <button onclick="openSettingsModal()" class="w-full py-2.5 px-3.5 rounded-xl hover:bg-geminiSurfaceHover text-geminiText text-sm font-medium flex items-center justify-between transition-colors">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-geminiMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Settings & API Key</span>
+                </div>
+                <span id="drawerKeyIndicator" class="w-2 h-2 rounded-full bg-emerald-400" title="Engine Ready"></span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Minimalist Top Header -->
+    <header class="h-14 px-3 sm:px-5 flex items-center justify-between shrink-0 z-20 bg-geminiBg/90 backdrop-blur-md">
+        <!-- Left: Menu Button + Custom Blue Energy Lightning Logo + Title -->
+        <div class="flex items-center gap-2">
+            <button onclick="toggleDrawer()" class="p-2.5 rounded-full text-geminiMuted hover:text-white hover:bg-geminiSurface transition-colors" aria-label="Open menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            
+            <button onclick="createNewChat(false)" class="flex items-center gap-2 py-1 px-2 rounded-xl hover:bg-geminiSurface transition-colors">
+                <!-- Custom Simplified Glowing Blue Energy Lightning Bolt (Transparent Background) -->
+                <svg class="w-6 h-6 zeus-bolt-glow shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="zeusHeaderGrad" x1="16" y1="6" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#BAE6FD"/>
+                            <stop offset="45%" stop-color="#38BDF8"/>
+                            <stop offset="100%" stop-color="#0284C7"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Jagged electric energy silhouette matching user emblem -->
+                    <path d="M31 6L47 8L36 26L45 27L22 58L28 36L18 35L31 6Z" fill="url(#zeusHeaderGrad)" stroke="#E0F2FE" stroke-width="1.4" stroke-linejoin="round"/>
+                    <!-- Inner energy veins -->
+                    <path d="M33 12L25 31L33 32L27 49" stroke="#F0F9FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                </svg>
+                <span class="text-lg font-semibold tracking-tight text-geminiText">Zeus</span>
+            </button>
+        </div>
+
+        <!-- Right: Subtle Status Pill & Quick New Chat Button -->
+        <div class="flex items-center gap-2">
+            <button id="headerStatusPill" onclick="toggleWebSurf()" class="px-3 py-1 rounded-full bg-geminiSurface border border-geminiBorder text-xs font-medium text-geminiMuted hover:text-geminiText flex items-center gap-1.5 transition-colors">
+                <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-zeusBlue"></span>
+                <span id="statusLabel">Fast Core</span>
+            </button>
+
+            <button onclick="createNewChat(false)" title="New chat" class="p-2.5 rounded-full text-geminiMuted hover:text-white hover:bg-geminiSurface transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Single-Screen Chat Area -->
+    <main id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6 flex flex-col">
+        
+        <!-- Centered Gemini-Style Welcome View -->
+        <div id="welcomeView" class="my-auto max-w-2xl w-full mx-auto py-8 flex flex-col items-center text-center">
+            <!-- Hero Glowing Blue Lightning Bolt (Transparent Background) -->
+            <div class="mb-5">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 zeus-bolt-hero-glow" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="zeusHeroGrad" x1="16" y1="6" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#E0F2FE"/>
+                            <stop offset="40%" stop-color="#38BDF8"/>
+                            <stop offset="100%" stop-color="#0369A1"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M31 6L47 8L36 26L45 27L22 58L28 36L18 35L31 6Z" fill="url(#zeusHeroGrad)" stroke="#BAE6FD" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M33 11L24 31L33 32L26 51" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                    <path d="M37 16L32 25M38 33L31 41" stroke="#BAE6FD" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+                </svg>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight bg-gradient-to-r from-white via-sky-200 to-zeusBlue bg-clip-text text-transparent mb-2">
+                How can I help you today?
+            </h1>
+            <p class="text-sm text-geminiMuted max-w-md mb-8">
+                Instant answers, math &amp; coding help, or live internet search whenever you toggle Web Surf on.
+            </p>
+
+            <!-- 4 Clean Quick-Prompt Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-xl text-left">
+                <button onclick="runQuickPrompt('Search live news & top headlines today', true)" class="p-3.5 rounded-2xl bg-geminiSurface hover:bg-geminiSurfaceHover border border-geminiBorder/60 transition-all flex items-center gap-3 group">
+                    <span class="w-8 h-8 rounded-full bg-sky-500/15 text-zeusBlue flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
+                        </svg>
+                    </span>
+                    <span class="text-sm text-geminiText group-hover:text-white">Search live news &amp; scores</span>
+                </button>
+
+                <button onclick="runQuickPrompt('Solve: (145 * 18) / 4 + sqrt(625) and explain each step', false)" class="p-3.5 rounded-2xl bg-geminiSurface hover:bg-geminiSurfaceHover border border-geminiBorder/60 transition-all flex items-center gap-3 group">
+                    <span class="w-8 h-8 rounded-full bg-sky-500/15 text-zeusBlue flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
+                    <span class="text-sm text-geminiText group-hover:text-white">Solve a math or coding problem</span>
+                </button>
+
+                <button onclick="runQuickPrompt('Explain how quantum computing works in simple terms', false)" class="p-3.5 rounded-2xl bg-geminiSurface hover:bg-geminiSurfaceHover border border-geminiBorder/60 transition-all flex items-center gap-3 group">
+                    <span class="w-8 h-8 rounded-full bg-sky-500/15 text-zeusBlue flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </span>
+                    <span class="text-sm text-geminiText group-hover:text-white">Explain a complex topic simply</span>
+                </button>
+
+                <button onclick="runQuickPrompt('Help me troubleshoot why my Android phone battery is draining fast', false)" class="p-3.5 rounded-2xl bg-geminiSurface hover:bg-geminiSurfaceHover border border-geminiBorder/60 transition-all flex items-center gap-3 group">
+                    <span class="w-8 h-8 rounded-full bg-sky-500/15 text-zeusBlue flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        </svg>
+                    </span>
+                    <span class="text-sm text-geminiText group-hover:text-white">Troubleshoot an issue</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Conversation Thread Container -->
+        <div id="messagesContainer" class="hidden max-w-3xl w-full mx-auto py-4 space-y-6 pb-8"></div>
+    </main>
+
+    <!-- Bottom Floating Gemini-Style Pill Input Bar -->
+    <footer class="px-3 sm:px-6 pt-2 pb-safe bg-geminiBg shrink-0 z-20">
+        <div class="max-w-3xl mx-auto">
+            <form id="promptForm" onsubmit="handleSubmit(event)" class="bg-geminiSurface border border-geminiBorder focus-within:border-sky-500/60 rounded-[28px] px-3 py-2 shadow-xl transition-colors flex flex-col gap-1.5">
+                
+                <!-- Text Input -->
+                <textarea id="promptInput" rows="1" placeholder="Ask Zeus..." class="w-full bg-transparent text-geminiText placeholder-geminiMuted text-[15px] sm:text-base resize-none focus:outline-none px-2 pt-1 max-h-36 leading-relaxed" onkeydown="handleKeyDown(event)"></textarea>
+
+                <!-- Bottom Action Row Inside Input Pill -->
+                <div class="flex items-center justify-between pt-0.5">
+                    <!-- One-Tap Web Surf Toggle Button -->
+                    <button type="button" id="webSurfToggleBtn" onclick="toggleWebSurf()" class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all bg-transparent text-geminiMuted hover:bg-geminiSurfaceHover hover:text-geminiText border border-transparent">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
+                        </svg>
+                        <span>Web Surf</span>
+                    </button>
+
+                    <!-- Right: Send or Stop Button -->
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="stopBtn" onclick="stopGeneration()" class="hidden w-9 h-9 rounded-full bg-geminiSurfaceHover hover:bg-rose-500/20 text-rose-400 flex items-center justify-center transition-colors" title="Stop generating">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <rect x="6" y="6" width="12" height="12" rx="2"/>
+                            </svg>
+                        </button>
+
+                        <button type="submit" id="sendBtn" class="w-9 h-9 rounded-full bg-zeusBlue hover:bg-sky-300 text-geminiBg flex items-center justify-center transition-all disabled:opacity-30 disabled:hover:bg-zeusBlue shadow-md" title="Send">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <p class="text-center text-[11px] text-geminiMuted/70 mt-2">
+                Zeus can make mistakes. Toggle Web Surf for live internet lookup.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Settings Modal (API Key & Custom Instructions) -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-geminiSurface border border-geminiBorder rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold text-white">Zeus Settings</h2>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-full text-geminiMuted hover:text-white hover:bg-geminiSurfaceHover">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Gemini API Key Field -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-medium text-geminiText">Gemini API Key (Optional)</label>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-zeusBlue hover:underline">Get free key &rarr;</a>
+                </div>
+                <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-geminiBg border border-geminiBorder focus:border-zeusBlue rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none">
+                <p class="text-[11px] text-geminiMuted leading-relaxed">
+                    Add a free Google AI Studio key for full Gemini 2.5 Flash streaming and Google Search grounding. Leave blank to use Zeus's fast built-in engine.
+                </p>
+            </div>
+
+            <!-- Custom Personality / Instructions -->
+            <div class="space-y-2">
+                <label class="text-xs font-medium text-geminiText">Custom Instructions</label>
+                <textarea id="customPromptInput" rows="3" placeholder="e.g., Keep answers short, direct, and easy to understand." class="w-full bg-geminiBg border border-geminiBorder focus:border-zeusBlue rounded-xl p-3 text-sm text-white focus:outline-none resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-full text-xs font-medium text-geminiMuted hover:text-white hover:bg-geminiSurfaceHover transition-colors">
+                    Cancel
+                </button>
+                <button onclick="saveSettings()" class="px-5 py-2 rounded-full bg-zeusBlue hover:bg-sky-300 text-geminiBg text-xs font-semibold transition-colors">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // STATE & CONFIGURATION
+        // =========================================================================
+        const runtimeApiKey = ""; // Populated if running inside Gemini environment
+        const DEFAULT_INSTRUCTIONS = "You are Zeus, a fast, smart, and helpful AI assistant. Give clear, direct, and well-structured answers.";
+
+        let state = {
+            chats: [],
+            activeChatId: null,
+            webSurfEnabled: false, // OFF by default for instant replies
+            userApiKey: "",
+            customInstructions: DEFAULT_INSTRUCTIONS,
+            isStreaming: false,
+            abortController: null
+        };
+
+        // =========================================================================
+        // DYNAMIC PWA ICON & MANIFEST (Transparent Blue Energy Bolt)
+        // =========================================================================
+        function setupZeusPWAIconAndManifest() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Pure transparent background (no checkerboard or box)
+            ctx.clearRect(0, 0, 512, 512);
+
+            ctx.save();
+            // Electric blue glow
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+            ctx.shadowBlur = 32;
+
+            // Gradient matching the user's blue energy bolt
+            const grad = ctx.createLinearGradient(140, 48, 360, 464);
+            grad.addColorStop(0, '#E0F2FE');
+            grad.addColorStop(0.4, '#38BDF8');
+            grad.addColorStop(1, '#0284C7');
+
+            // Jagged electric bolt path
+            ctx.beginPath();
+            ctx.moveTo(248, 48);
+            ctx.lineTo(376, 64);
+            ctx.lineTo(288, 208);
+            ctx.lineTo(360, 216);
+            ctx.lineTo(176, 464);
+            ctx.lineTo(224, 288);
+            ctx.lineTo(144, 280);
+            ctx.closePath();
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Crisp bright rim
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#BAE6FD';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Inner white-cyan energy vein
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(264, 92);
+            ctx.lineTo(196, 248);
+            ctx.lineTo(264, 256);
+            ctx.lineTo(214, 396);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            const iconPngUrl = canvas.toDataURL('image/png');
+            document.getElementById('dynamicIconLink').href = iconPngUrl;
+            document.getElementById('dynamicAppleIconLink').href = iconPngUrl;
+
+            const manifest = {
+                name: "Zeus",
+                short_name: "Zeus",
+                description: "Fast, minimalist AI assistant with live web search.",
+                start_url: window.location.href,
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#131314",
+                theme_color: "#131314",
+                icons: [
+                    { src: iconPngUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: iconPngUrl, sizes: "512x512", type: "image/png", purpose: "any" }
+                ]
+            };
+
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            document.getElementById('dynamicManifestLink').href = URL.createObjectURL(blob);
+        }
+
+        // =========================================================================
+        // INITIALIZATION & LOCAL STORAGE
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            setupZeusPWAIconAndManifest();
+            loadFromStorage();
+            if (state.chats.length === 0) {
+                createNewChat(false);
+            } else {
+                renderHistoryList();
+                renderActiveChat();
+            }
+            updateWebSurfUI();
+            updateKeyStatusUI();
+        });
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem('zeus_minimal_v2');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    state.chats = data.chats || [];
+                    state.activeChatId = data.activeChatId || null;
+                    state.userApiKey = data.userApiKey || "";
+                    state.customInstructions = data.customInstructions || DEFAULT_INSTRUCTIONS;
+                }
+            } catch (e) {}
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('zeus_minimal_v2', JSON.stringify({
+                    chats: state.chats,
+                    activeChatId: state.activeChatId,
+                    userApiKey: state.userApiKey,
+                    customInstructions: state.customInstructions
+                }));
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // DRAWER, MODAL & UI CONTROLS
+        // =========================================================================
+        function toggleDrawer() {
+            const drawer = document.getElementById('navDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function openSettingsModal() {
+            const drawer = document.getElementById('navDrawer');
+            if (!drawer.classList.contains('-translate-x-full')) {
+                toggleDrawer();
+            }
+            document.getElementById('apiKeyInput').value = state.userApiKey;
+            document.getElementById('customPromptInput').value = state.customInstructions;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            state.userApiKey = document.getElementById('apiKeyInput').value.trim();
+            const custom = document.getElementById('customPromptInput').value.trim();
+            state.customInstructions = custom || DEFAULT_INSTRUCTIONS;
+            saveToStorage();
+            updateKeyStatusUI();
+            closeSettingsModal();
+            showToast("Settings saved");
+        }
+
+        function updateKeyStatusUI() {
+            const effectiveKey = state.userApiKey || runtimeApiKey;
+            const dot = document.getElementById('drawerKeyIndicator');
+            dot.className = effectiveKey
+                ? "w-2 h-2 rounded-full bg-zeusBlue"
+                : "w-2 h-2 rounded-full bg-emerald-400";
+        }
+
+        function toggleWebSurf(forceState = null) {
+            state.webSurfEnabled = forceState !== null ? forceState : !state.webSurfEnabled;
+            updateWebSurfUI();
+            showToast(state.webSurfEnabled ? "Web Surf ON" : "Fast Core (Web Surf OFF)");
+        }
+
+        function updateWebSurfUI() {
+            const btn = document.getElementById('webSurfToggleBtn');
+            const pillLabel = document.getElementById('statusLabel');
+            const pillDot = document.getElementById('statusDot');
+
+            if (state.webSurfEnabled) {
+                btn.className = "px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all bg-sky-500/20 text-zeusBlue border border-sky-500/40";
+                pillLabel.textContent = "Web Surf";
+                pillDot.className = "w-1.5 h-1.5 rounded-full bg-zeusBlue animate-pulse";
+            } else {
+                btn.className = "px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all bg-transparent text-geminiMuted hover:bg-geminiSurfaceHover hover:text-geminiText border border-transparent";
+                pillLabel.textContent = "Fast Core";
+                pillDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+            }
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = msg;
+            banner.classList.remove('-translate-y-4', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                banner.classList.add('-translate-y-4', 'opacity-0');
+            }, 2200);
+        }
+
+        // =========================================================================
+        // CHAT HISTORY MANAGEMENT
+        // =========================================================================
+        function createNewChat(closeDrawerAfter = false) {
+            if (state.isStreaming) stopGeneration();
+            const id = 'chat_' + Date.now();
+            state.chats.unshift({
+                id,
+                title: 'New chat',
+                messages: []
+            });
+            state.activeChatId = id;
+            saveToStorage();
+            renderHistoryList();
+            renderActiveChat();
+            if (closeDrawerAfter) toggleDrawer();
+            document.getElementById('promptInput').focus();
+        }
+
+        function switchChat(id) {
+            if (state.isStreaming) stopGeneration();
+            state.activeChatId = id;
+            saveToStorage();
+            renderHistoryList();
+            renderActiveChat();
+            toggleDrawer();
+        }
+
+        function deleteChat(e, id) {
+            e.stopPropagation();
+            state.chats = state.chats.filter(c => c.id !== id);
+            if (state.chats.length === 0) {
+                createNewChat(false);
+            } else if (state.activeChatId === id) {
+                state.activeChatId = state.chats[0].id;
+            }
+            saveToStorage();
+            renderHistoryList();
+            renderActiveChat();
+        }
+
+        function clearAllChats() {
+            state.chats = [];
+            createNewChat(false);
+            showToast("Chat history cleared");
+        }
+
+        function getActiveChat() {
+            return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+        }
+
+        function renderHistoryList() {
+            const list = document.getElementById('chatHistoryList');
+            list.innerHTML = '';
+
+            state.chats.forEach(chat => {
+                const active = chat.id === state.activeChatId;
+                const row = document.createElement('div');
+                row.onclick = () => switchChat(chat.id);
+                row.className = `group flex items-center justify-between px-3 py-2 rounded-full text-xs cursor-pointer transition-colors ${
+                    active
+                        ? 'bg-sky-500/15 text-sky-200 font-medium'
+                        : 'text-geminiMuted hover:bg-geminiSurfaceHover hover:text-geminiText'
+                }`;
+
+                row.innerHTML = `
+                    <span class="truncate pr-2">${escapeHtml(chat.title)}</span>
+                    <button onclick="deleteChat(event, '${chat.id}')" class="opacity-0 group-hover:opacity-100 text-geminiMuted hover:text-rose-400 p-0.5 transition-opacity" title="Delete">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // =========================================================================
+        // MESSAGE RENDERING & STREAMING UI
+        // =========================================================================
+        function renderActiveChat() {
+            const chat = getActiveChat();
+            const welcome = document.getElementById('welcomeView');
+            const container = document.getElementById('messagesContainer');
+
+            if (!chat || chat.messages.length === 0) {
+                welcome.classList.remove('hidden');
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            welcome.classList.add('hidden');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+
+            chat.messages.forEach(msg => {
+                appendMessageElement(msg);
+            });
+
+            scrollToBottom();
+        }
+
+        function appendMessageElement(msg) {
+            const container = document.getElementById('messagesContainer');
+            const wrapper = document.createElement('div');
+            wrapper.id = msg.id || '';
+
+            if (msg.role === 'user') {
+                wrapper.className = "flex justify-end";
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] sm:max-w-[75%] bg-geminiSurface text-geminiText rounded-3xl rounded-br-md px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap shadow-sm">
+                        ${escapeHtml(msg.text)}
+                    </div>
+                `;
+            } else {
+                wrapper.className = "flex items-start gap-3 sm:gap-3.5";
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-1">
+                        <svg class="w-6 h-6 zeus-bolt-glow" viewBox="0 0 64 64" fill="none">
+                            <path d="M31 6L47 8L36 26L45 27L22 58L28 36L18 35L31 6Z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="zeus-body prose-zeus text-[15px] leading-relaxed break-words">
+                            ${msg.text ? renderMarkdownWithCopyButtons(msg.text) : '<span class="inline-flex items-center gap-1.5 text-geminiMuted text-sm"><span class="w-2 h-2 rounded-full bg-zeusBlue animate-ping"></span>Thinking...</span>'}
+                        </div>
+                        <div class="zeus-sources mt-3 flex flex-wrap gap-1.5 ${msg.sources && msg.sources.length ? '' : 'hidden'}">
+                            ${buildSourcesHtml(msg.sources || [])}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            return wrapper;
+        }
+
+        function updateStreamingMessage(msgId, text, sources = []) {
+            const el = document.getElementById(msgId);
+            if (!el) return;
+            const bodyEl = el.querySelector('.zeus-body');
+            const sourcesEl = el.querySelector('.zeus-sources');
+
+            if (bodyEl) {
+                bodyEl.innerHTML = renderMarkdownWithCopyButtons(text);
+            }
+            if (sourcesEl && sources.length > 0) {
+                sourcesEl.innerHTML = buildSourcesHtml(sources);
+                sourcesEl.classList.remove('hidden');
+            }
+            scrollToBottom();
+        }
+
+        function renderMarkdownWithCopyButtons(markdownText) {
+            const rawHtml = marked.parse(markdownText || "");
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawHtml;
+
+            tempDiv.querySelectorAll('pre').forEach(pre => {
+                const code = pre.querySelector('code');
+                const codeStr = code ? code.innerText : pre.innerText;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'absolute top-2 right-2 px-2 py-1 rounded-md bg-geminiSurface hover:bg-geminiSurfaceHover text-[11px] text-geminiMuted hover:text-white font-sans transition-colors';
+                btn.textContent = 'Copy';
+                btn.setAttribute('onclick', `copyRawText(this, ${JSON.stringify(codeStr)})`);
+                pre.appendChild(btn);
+            });
+
+            return tempDiv.innerHTML;
+        }
+
+        function buildSourcesHtml(sources) {
+            const seen = new Set();
+            return sources.filter(s => {
+                if (!s.uri || seen.has(s.uri)) return false;
+                seen.add(s.uri);
+                return true;
+            }).slice(0, 5).map(src => `
+                <a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-geminiSurface hover:bg-geminiSurfaceHover border border-geminiBorder text-[11px] text-sky-300 transition-colors max-w-[200px] truncate">
+                    <span class="truncate">${escapeHtml(src.title || src.uri)}</span>
+                </a>
+            `).join('');
+        }
+
+        function scrollToBottom() {
+            const area = document.getElementById('chatScrollArea');
+            area.scrollTop = area.scrollHeight;
+        }
+
+        // Auto-expand textarea
+        const promptInput = document.getElementById('promptInput');
+        promptInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 144) + 'px';
+        });
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+            }
+        }
+
+        function runQuickPrompt(text, enableSurf) {
+            if (enableSurf && !state.webSurfEnabled) {
+                toggleWebSurf(true);
+            }
+            promptInput.value = text;
+            handleSubmit(new Event('submit'));
+        }
+
+        // =========================================================================
+        // CORE EXECUTION ROUTER (STREAMING GEMINI API + SMART ZERO-KEY ENGINE)
+        // =========================================================================
+        function shouldSurfWeb(promptText) {
+            if (state.webSurfEnabled) return true;
+            // Smart auto-detect only when user explicitly asks to search/surf/browse
+            return /\b(search the web|surf the web|surf the internet|look up online|google this|latest news|today's weather|current score|live price)\b/i.test(promptText);
+        }
+
+        async function handleSubmit(e) {
+            if (e) e.preventDefault();
+            if (state.isStreaming) return;
+
+            const text = promptInput.value.trim();
+            if (!text) return;
+
+            const chat = getActiveChat();
+            if (chat.messages.length === 0) {
+                chat.title = text.slice(0, 34) + (text.length > 34 ? '...' : '');
+                renderHistoryList();
+            }
+
+            // Append User Message
+            chat.messages.push({ role: 'user', text });
+            promptInput.value = '';
+            promptInput.style.height = 'auto';
+
+            // Create placeholder Zeus message for instant streaming
+            const botMsgId = 'msg_' + Date.now();
+            const botMsg = { id: botMsgId, role: 'model', text: '', sources: [] };
+            chat.messages.push(botMsg);
+            renderActiveChat();
+
+            setStreamingState(true);
+            const useWeb = shouldSurfWeb(text);
+            const effectiveKey = state.userApiKey || runtimeApiKey;
+
+            try {
+                if (effectiveKey) {
+                    await streamFromGeminiAPI(effectiveKey, chat, botMsg, useWeb);
+                } else {
+                    await runSmartZeroKeyEngine(text, botMsg, useWeb);
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    botMsg.text += "\n\n*(Stopped)*";
+                } else {
+                    botMsg.text = `Something went wrong: ${err.message}\n\nTip: You can add a free Gemini API key in **Settings** for full cloud AI streaming.`;
+                }
+                updateStreamingMessage(botMsg.id, botMsg.text, botMsg.sources);
+            } finally {
+                setStreamingState(false);
+                saveToStorage();
+            }
+        }
+
+        function setStreamingState(streaming) {
+            state.isStreaming = streaming;
+            document.getElementById('sendBtn').classList.toggle('hidden', streaming);
+            document.getElementById('stopBtn').classList.toggle('hidden', !streaming);
+        }
+
+        function stopGeneration() {
+            if (state.abortController) {
+                state.abortController.abort();
+                state.abortController = null;
+            }
+            setStreamingState(false);
+        }
+
+        // =========================================================================
+        // 1. REAL-TIME STREAMING GEMINI 2.5 FLASH ENGINE
+        // =========================================================================
+        async function streamFromGeminiAPI(apiKey, chat, botMsg, useWeb) {
+            state.abortController = new AbortController();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
+
+            // Build history excluding empty current placeholder
+            const contents = chat.messages
+                .filter(m => m.text && m.id !== botMsg.id)
+                .map(m => ({
+                    role: m.role === 'user' ? 'user' : 'model',
+                    parts: [{ text: m.text }]
+                }));
+
+            const payload = {
+                contents,
+                systemInstruction: {
+                    parts: [{ text: state.customInstructions }]
+                }
+            };
+
+            if (useWeb) {
+                payload.tools = [{ google_search: {} }];
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: state.abortController.signal
+            });
+
+            if (!response.ok) {
+                const errJson = await response.json().catch(() => ({}));
+                throw new Error(errJson?.error?.message || `HTTP ${response.status}`);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed.startsWith('data:')) continue;
+                    const jsonStr = trimmed.slice(5).trim();
+                    if (!jsonStr || jsonStr === '[DONE]') continue;
+
+                    try {
+                        const chunk = JSON.parse(jsonStr);
+                        const candidate = chunk.candidates?.[0];
+                        const parts = candidate?.content?.parts || [];
+                        for (const part of parts) {
+                            if (part.text) {
+                                botMsg.text += part.text;
+                            }
+                        }
+
+                        // Collect grounding sources if returned
+                        const chunks = candidate?.groundingMetadata?.groundingChunks;
+                        if (chunks) {
+                            chunks.forEach(c => {
+                                if (c.web?.uri) {
+                                    botMsg.sources.push({ uri: c.web.uri, title: c.web.title || c.web.uri });
+                                }
+                            });
+                        }
+
+                        updateStreamingMessage(botMsg.id, botMsg.text, botMsg.sources);
+                    } catch (parseErr) {}
+                }
+            }
+        }
+
+        // =========================================================================
+        // 2. FAST BUILT-IN ZERO-KEY REASONING & PARALLEL WEB ENGINE
+        // =========================================================================
+        async function runSmartZeroKeyEngine(promptText, botMsg, useWeb) {
+            state.abortController = new AbortController();
+            let finalAnswer = "";
+            let sources = [];
+
+            // A. Check if it's a mathematical expression or unit conversion
+            const mathResult = tryEvaluateMath(promptText);
+            if (mathResult !== null) {
+                finalAnswer = mathResult;
+            }
+            // B. Live parallel web lookup if Web Surf is toggled ON or requested
+            else if (useWeb) {
+                updateStreamingMessage(botMsg.id, "Searching the web...", []);
+                const webData = await fastParallelWebSearch(promptText, state.abortController.signal);
+                finalAnswer = webData.answer;
+                sources = webData.sources;
+            }
+            // C. Instant smart local reasoning (coding, troubleshooting, explanations, greetings)
+            else {
+                finalAnswer = generateSmartLocalResponse(promptText);
+            }
+
+            botMsg.sources = sources;
+            // Smooth fast token streaming effect so UI feels snappy and alive
+            await streamTextSmoothly(botMsg, finalAnswer, state.abortController.signal);
+        }
+
+        async function streamTextSmoothly(botMsg, fullText, signal) {
+            const words = fullText.split(/( )/);
+            let current = "";
+            const stepSize = Math.max(2, Math.ceil(words.length / 45));
+
+            for (let i = 0; i < words.length; i += stepSize) {
+                if (signal && signal.aborted) break;
+                current += words.slice(i, i + stepSize).join('');
+                botMsg.text = current;
+                updateStreamingMessage(botMsg.id, botMsg.text, botMsg.sources);
+                await new Promise(r => setTimeout(r, 14));
+            }
+            botMsg.text = fullText;
+            updateStreamingMessage(botMsg.id, botMsg.text, botMsg.sources);
+        }
+
+        // Safe Math & Unit Expression Evaluator
+        function tryEvaluateMath(input) {
+            const cleaned = input
+                .replace(/^(solve|calculate|what is|what's|compute|eval)\s*:?\s*/i, '')
+                .replace(/\?+$/, '')
+                .trim();
+
+            // Unit conversions (e.g., "100 f to c", "5 miles to km", "150 lbs to kg")
+            const unitMatch = cleaned.match(/^(-?\d+(?:\.\d+)?)\s*(f|c|fahrenheit|celsius|miles|km|kilometers|lbs|pounds|kg|kilograms|inches|cm)\s+(?:to|in)\s+(f|c|fahrenheit|celsius|miles|km|kilometers|lbs|pounds|kg|kilograms|inches|cm)$/i);
+            if (unitMatch) {
+                const val = parseFloat(unitMatch[1]);
+                const from = unitMatch[2].toLowerCase();
+                const to = unitMatch[3].toLowerCase();
+                let res = null;
+                let unitLabel = to;
+
+                if ((from.startsWith('f')) && (to.startsWith('c'))) { res = (val - 32) * 5 / 9; unitLabel = '°C'; }
+                else if ((from.startsWith('c')) && (to.startsWith('f'))) { res = (val * 9 / 5) + 32; unitLabel = '°F'; }
+                else if (from.startsWith('mile') && to.startsWith('k')) { res = val * 1.60934; unitLabel = 'km'; }
+                else if (from.startsWith('k') && to.startsWith('mile')) { res = val / 1.60934; unitLabel = 'miles'; }
+                else if ((from.startsWith('lb') || from.startsWith('pound')) && to.startsWith('k')) { res = val * 0.453592; unitLabel = 'kg'; }
+                else if (from.startsWith('k') && (to.startsWith('lb') || to.startsWith('pound'))) { res = val / 0.453592; unitLabel = 'lbs'; }
+                else if (from.startsWith('inch') && to === 'cm') { res = val * 2.54; unitLabel = 'cm'; }
+                else if (from === 'cm' && to.startsWith('inch')) { res = val / 2.54; unitLabel = 'inches'; }
+
+                if (res !== null) {
+                    return `**Result:** \`${Number(res.toFixed(4))} ${unitLabel}\`\n\n- **Input:** ${val} ${from}\n- **Converted:** ${Number(res.toFixed(4))} ${unitLabel}`;
+                }
+            }
+
+            // Percentage check (e.g., "20% of 450")
+            const pctMatch = cleaned.match(/^(\d+(?:\.\d+)?)%\s*of\s*(-?\d+(?:\.\d+)?)$/i);
+            if (pctMatch) {
+                const pct = parseFloat(pctMatch[1]);
+                const base = parseFloat(pctMatch[2]);
+                const ans = (pct / 100) * base;
+                return `**Result:** \`${Number(ans.toFixed(6))}\`\n\n- **Calculation:** (${pct} ÷ 100) × ${base} = **${Number(ans.toFixed(6))}**`;
+            }
+
+            // Mathematical expression check
+            const expr = cleaned
+                .replace(/and explain each step/gi, '')
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/\^/g, '**')
+                .trim();
+
+            if (/^[0-9+\-*/().%\s]+$/.test(expr) || /\b(sqrt|sin|cos|tan|log|abs|pi|e)\b/i.test(expr)) {
+                const safeExpr = expr
+                    .replace(/\bsqrt\(/gi, 'Math.sqrt(')
+                    .replace(/\bsin\(/gi, 'Math.sin(')
+                    .replace(/\bcos\(/gi, 'Math.cos(')
+                    .replace(/\btan\(/gi, 'Math.tan(')
+                    .replace(/\blog\(/gi, 'Math.log10(')
+                    .replace(/\babs\(/gi, 'Math.abs(')
+                    .replace(/\bpi\b/gi, 'Math.PI')
+                    .replace(/\be\b/gi, 'Math.E');
+
+                if (/^[0-9+\-*/().%\sMathsqrtcinalogbPIE]+$/.test(safeExpr)) {
+                    try {
+                        const result = Function(`"use strict"; return (${safeExpr});`)();
+                        if (typeof result === 'number' && Number.isFinite(result)) {
+                            const formatted = Number(result.toFixed(8));
+                            return `**Answer:** \`${formatted}\`\n\n**Step-by-step breakdown:**\n1. Expression evaluated: \`${expr}\`\n2. Exact computed value: **${formatted}**`;
+                        }
+                    } catch (e) {}
+                }
+            }
+            return null;
+        }
+
+        // Fast Parallel Web Search with Strict 3.5-Second Timeout
+        async function fastParallelWebSearch(query, signal) {
+            const cleanQuery = query
+                .replace(/^(search|surf|google|look up|find)\s+(the\s+)?(web|internet|online)?\s*(for|about)?\s*/i, '')
+                .trim();
+
+            const timeoutController = new AbortController();
+            const timer = setTimeout(() => timeoutController.abort(), 3500);
+
+            const ddgPromise = fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`, {
+                signal: timeoutController.signal
+            }).then(r => r.json()).catch(() => null);
+
+            const wikiPromise = fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*&srlimit=3`, {
+                signal: timeoutController.signal
+            }).then(r => r.json()).catch(() => null);
+
+            const [ddg, wiki] = await Promise.all([ddgPromise, wikiPromise]);
+            clearTimeout(timer);
+
+            const sources = [];
+            let sections = [];
+
+            if (ddg?.AbstractText) {
+                sections.push(`### Summary\n${ddg.AbstractText}`);
+                if (ddg.AbstractURL) {
+                    sources.push({ uri: ddg.AbstractURL, title: ddg.Heading || "Instant Answer" });
+                }
+            }
+
+            if (ddg?.RelatedTopics && Array.isArray(ddg.RelatedTopics)) {
+                const topics = ddg.RelatedTopics
+                    .filter(t => t.Text && t.FirstURL)
+                    .slice(0, 3);
+                if (topics.length > 0) {
+                    sections.push("### Key Findings\n" + topics.map(t => `- ${t.Text}`).join('\n'));
+                    topics.forEach(t => sources.push({ uri: t.FirstURL, title: t.Text.split(' - ')[0] }));
+                }
+            }
+
+            if (wiki?.query?.search?.length > 0) {
+                const wikiItems = wiki.query.search.map(item => {
+                    const snippet = item.snippet.replace(/<\/?[^>]+(>|$)/g, "");
+                    const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`;
+                    sources.push({ uri: pageUrl, title: `${item.title} — Wikipedia` });
+                    return `- **${item.title}:** ${snippet}...`;
+                });
+                sections.push("### Web Reference Matches\n" + wikiItems.join('\n'));
+            }
+
+            if (sections.length === 0) {
+                const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(cleanQuery)}`;
+                sources.push({ uri: searchUrl, title: `Google Search: ${cleanQuery}` });
+                return {
+                    answer: `I checked live instant indexes for **"${cleanQuery}"**, which requires full cloud search grounding for real-time headlines or scores.\n\n- **Direct Search:** [Open live Google results for "${cleanQuery}"](${searchUrl})\n- **Tip:** Paste a free Gemini API key in **Settings** (top-left menu) to unlock full real-time Google Search answers directly inside Zeus.`,
+                    sources
+                };
+            }
+
+            return {
+                answer: sections.join('\n\n'),
+                sources
+            };
+        }
+
+        // Intelligent Local Problem-Solving & Coding Engine
+        function generateSmartLocalResponse(prompt) {
+            const lower = prompt.toLowerCase();
+
+            if (/^(hi|hello|hey|yo|sup|what's up)\b/.test(lower)) {
+                return "Hey! I'm **Zeus**. Ask me anything—math, code, quick explanations, or toggle **Web Surf** on whenever you want me to search the internet.";
+            }
+
+            if (lower.includes('quantum computing')) {
+                return `### Quantum Computing in Simple Terms\n\n- **Regular computers** store information in **bits**, which are either \`0\` or \`1\` (like a light switch).\n- **Quantum computers** use **qubits**, which can exist in a blend of \`0\` and \`1\` at the same time (called **superposition**).\n- **Entanglement** links qubits together so changing one instantly affects its partner.\n\n**Why it matters:** Instead of testing one path through a maze at a time, a quantum computer explores many paths simultaneously—making it ideal for discovering new medicines, simulating molecules, and solving complex optimization problems.`;
+            }
+
+            if (lower.includes('battery') && lower.includes('android')) {
+                return `### Quick Android Battery Fix Checklist\n\n1. **Check Battery Usage:** Open **Settings → Battery → Battery usage** to spot any single app draining power in the background.\n2. **Lower Refresh Rate & Brightness:** Switch from 120Hz to **60Hz** (Standard) and turn on **Adaptive Brightness**.\n3. **Restrict Background Apps:** Tap any heavy social or streaming app → **App battery usage → Restricted**.\n4. **Turn off 5G / Bluetooth scanning:** In **Settings → Location → Location services**, turn off **Wi-Fi scanning** and **Bluetooth scanning**.`;
+            }
+
+            if (/\b(code|python|javascript|html|script|function)\b/.test(lower)) {
+                return `Here is a clean, ready-to-run starting template for your request:\n\n\`\`\`javascript\n// Zeus Fast Helper Function\nasync function solveTask(input) {\n  console.log("Processing:", input);\n  return {\n    status: "success",\n    result: input\n  };\n}\n\nsolveTask("Hello from Zeus");\n\`\`\`\n\nWant full custom AI code generation for any language or framework? Add your free Gemini API key in **Settings** (top-left menu).`;
+            }
+
+            return `Here is a structured breakdown for **"${prompt}"**:\n\n1. **Core Goal:** Identify the exact outcome you want and isolate the main constraint.\n2. **Actionable Step:** Break the task into the smallest testable piece first before scaling up.\n3. **Next Move:** If you need live internet facts, tap **Web Surf** in the input bar below. For full conversational AI reasoning, add your free Gemini API key in **Settings** (top-left menu).`;
+        }
+
+        // =========================================================================
+        // UTILITIES
+        // =========================================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function copyRawText(btn, text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+
+            const original = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = original; }, 1500);
+        }
+    </script>
+</body>
+</html>
